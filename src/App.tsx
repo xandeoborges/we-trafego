@@ -1,3 +1,12 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import TrafegoPage from '@/pages/TrafegoPage';
+
+const qc = new QueryClient();
+
 export default function App() {
-  return <div className="p-6 text-foreground">we-trafego</div>;
+  return (
+    <QueryClientProvider client={qc}>
+      <TrafegoPage />
+    </QueryClientProvider>
+  );
 }
