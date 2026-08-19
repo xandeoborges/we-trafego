@@ -1,0 +1,26 @@
+import type { ArrivalBlock } from './trafego';
+
+export const ARRIVAL_BLOCK_LABEL: Record<ArrivalBlock, string> = {
+  manha: 'Até 12h — alocado para hoje',
+  tarde: 'Depois de 12h — alocado para amanhã de manhã',
+};
+
+export const ARRIVAL_BLOCK_COLOR: Record<ArrivalBlock, string> = {
+  manha: 'hsl(190 100% 50%)',
+  tarde: 'hsl(244 94% 69%)',
+};
+
+export function formatTime(d: Date): string {
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mm = String(d.getMinutes()).padStart(2, '0');
+  return `${hh}:${mm}`;
+}
+
+export function toYMD(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+export function fromYMD(s: string): Date {
+  const [y, m, d] = s.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
