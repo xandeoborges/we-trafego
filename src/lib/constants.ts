@@ -6,8 +6,8 @@ export const ARRIVAL_BLOCK_LABEL: Record<ArrivalBlock, string> = {
 };
 
 export const ARRIVAL_BLOCK_COLOR: Record<ArrivalBlock, string> = {
-  manha: 'hsl(190 100% 50%)',
-  tarde: 'hsl(244 94% 69%)',
+  manha: 'hsl(var(--secondary))',
+  tarde: 'hsl(var(--primary))',
 };
 
 export function formatTime(d: Date): string {
@@ -22,5 +22,6 @@ export function toYMD(d: Date): string {
 
 export function fromYMD(s: string): Date {
   const [y, m, d] = s.split('-').map(Number);
+  if (!y || !m || !d) return new Date();
   return new Date(y, m - 1, d);
 }

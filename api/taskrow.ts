@@ -17,15 +17,21 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   const base = process.env.VITE_TASKROW_URL || 'https://we.taskrow.com';
   const url = `${base}/api/${path}?${searchParams.toString()}`;
 
-  const apiRes = await fetch(url, {
-    headers: {
-      __identifier: process.env.VITE_TASKROW_API_KEY || '',
-      Accept: 'application/json',
-    },
-  });
+  try {
+    const apiRes = await fetch(url, {
+      headers: {
+        __identifier: process.env.VITE_TASKROW_API_KEY || '',
+        Accept: 'application/json',
+      },
+    });
 
-  const data = await apiRes.text();
-  res.statusCode = apiRes.status;
-  res.setHeader('Content-Type', 'application/json');
-  res.end(data);
+    const data = await apiRes.text();
+    res.statusCode = apiRes.status;
+    res.setHeader('Content-Type', 'application/json');
+    res.end(data);
+  } catch {
+    res.statusCode = 502;
+    res.setHeader('Content-Type', 'application/json');
+    res.end(JSON.stringify({ error: 'Upstream Taskrow request failed' }));
+  }
 }

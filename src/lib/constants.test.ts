@@ -17,4 +17,9 @@ describe('toYMD / fromYMD', () => {
     expect(toYMD(d)).toBe('2026-08-19');
     expect(fromYMD('2026-08-19').getTime()).toBe(d.getTime());
   });
+
+  test('falls back to a valid date instead of Invalid Date on empty or malformed input', () => {
+    expect(Number.isNaN(fromYMD('').getTime())).toBe(false);
+    expect(Number.isNaN(fromYMD('garbage').getTime())).toBe(false);
+  });
 });

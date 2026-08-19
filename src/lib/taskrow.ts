@@ -13,8 +13,8 @@ function resolveUrl(path: string, params: Record<string, string>): string {
   return `/api/taskrow?path=${encodeURIComponent(path)}${qs ? `&${qs}` : ''}`;
 }
 
-export function parseTaskrowDate(ds: string | null | undefined): Date | null {
-  if (!ds) return null;
+export function parseTaskrowDate(ds: unknown): Date | null {
+  if (typeof ds !== 'string' || !ds) return null;
   const match = ds.match(/\/Date\("([^"]+)"\)\//);
   if (match) {
     const d = new Date(match[1]);
@@ -34,7 +34,7 @@ export interface TaskrowTask {
   Closed: boolean;
 }
 
-function transformTask(raw: Record<string, unknown>): TaskrowTask {
+export function transformTask(raw: Record<string, unknown>): TaskrowTask {
   const owner = (raw.owner as Record<string, unknown>) || {};
   const client = (raw.client as Record<string, unknown>) || {};
   const requestType = (raw.requestType as Record<string, unknown>) || {};
@@ -45,7 +45,7 @@ function transformTask(raw: Record<string, unknown>): TaskrowTask {
     ClientDisplayName: String(client.clientDisplayName || ''),
     RequestTypeName: String(requestType.name || ''),
     OwnerUserLogin: String(owner.userLogin || ''),
-    CreationDate: parseTaskrowDate(raw.creationDate as string | null),
+    CreationDate: parseTaskrowDate(raw.creationDate),
     Closed: !!raw.closed,
   };
 }
@@ -53,8 +53,9 @@ function transformTask(raw: Record<string, unknown>): TaskrowTask {
 async function fetchAllV2Tasks(): Promise<Record<string, unknown>[]> {
   const all: Record<string, unknown>[] = [];
   let nextToken: string | undefined;
+  let page = 0;
 
-  for (let page = 0; page < 30; page++) {
+  for (; page < 30; page++) {
     const params: Record<string, string> = { sorting: 'Deliverable' };
     if (nextToken) params.nextToken = nextToken;
 
@@ -68,6 +69,10 @@ async function fetchAllV2Tasks(): Promise<Record<string, unknown>[]> {
 
     nextToken = (data.nextToken as string) || undefined;
     if (!nextToken || tasks.length === 0) break;
+  }
+
+  if (page >= 30) {
+    console.warn('fetchAllV2Tasks: hit the 30-page cap — some tasks may be missing.');
   }
 
   return all;

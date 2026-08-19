@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useTaskrowData } from '@/hooks/useTaskrowData';
 import { filterByOwners, filterByDay, getArrivalBlock, sortByArrival } from '@/lib/trafego';
 import type { TaskrowTask } from '@/lib/taskrow';
+import { toYMD } from '@/lib/constants';
 import Header from '@/components/Header';
 import DateControls from '@/components/DateControls';
 import ArrivalBlockSection from '@/components/ArrivalBlockSection';
@@ -26,6 +27,8 @@ export default function TrafegoPage() {
     return { manha, tarde };
   }, [data, date, owner]);
 
+  const isPastDate = toYMD(date) !== toYMD(new Date());
+
   return (
     <div className="min-h-screen">
       <Header />
@@ -34,11 +37,16 @@ export default function TrafegoPage() {
       {isLoading && <p className="px-6 py-6 text-sm text-muted-foreground">Carregando jobs…</p>}
       {isError && (
         <p className="px-6 py-6 text-sm text-[hsl(var(--destructive))]">
-          Erro ao carregar dados do Taskrow.
+          Erro ao atualizar dados do Taskrow — mostrando os últimos dados carregados.
+        </p>
+      )}
+      {isPastDate && !isLoading && (
+        <p className="px-6 pb-4 text-xs text-muted-foreground/70">
+          A Taskrow não retorna tarefas fechadas há muito tempo — em datas antigas, jobs já concluídos podem não aparecer aqui mesmo tendo entrado naquele dia.
         </p>
       )}
 
-      {!isLoading && !isError && (
+      {!isLoading && (
         <>
           <ArrivalBlockSection block="manha" tasks={manha} />
           <ArrivalBlockSection block="tarde" tasks={tarde} />

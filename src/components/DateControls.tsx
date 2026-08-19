@@ -17,6 +17,7 @@ export default function DateControls({ date, onDateChange, owner, onOwnerChange 
         type="date"
         value={toYMD(date)}
         onChange={(e) => onDateChange(fromYMD(e.target.value))}
+        aria-label="Selecionar data"
         className="bg-[hsl(var(--card))] border border-[hsl(var(--border))] rounded-lg px-3 py-2 text-sm"
       />
       <button
@@ -29,6 +30,7 @@ export default function DateControls({ date, onDateChange, owner, onOwnerChange 
       <select
         value={owner ?? 'todas'}
         onChange={(e) => onOwnerChange(e.target.value === 'todas' ? null : e.target.value)}
+        aria-label="Filtrar por responsável"
         className="bg-[hsl(var(--card))] border border-[hsl(var(--border))] rounded-lg px-3 py-2 text-sm"
       >
         <option value="todas">Ambas</option>
