@@ -1,8 +1,8 @@
 import type { ArrivalBlock } from './trafego';
 
 export const ARRIVAL_BLOCK_LABEL: Record<ArrivalBlock, string> = {
-  manha: 'Até 12h — alocado para hoje',
-  tarde: 'Depois de 12h — alocado para amanhã de manhã',
+  manha: 'Até 12h — serão alocados ainda hoje',
+  tarde: 'Depois de 12h — serão alocados até amanhã de manhã',
 };
 
 export const ARRIVAL_BLOCK_COLOR: Record<ArrivalBlock, string> = {
