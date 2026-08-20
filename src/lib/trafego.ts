@@ -1,13 +1,13 @@
-import type { TaskrowTask } from './taskrow';
+import type { Arrival } from './arrivals';
 
 export const OWNER_LOGINS = ['Deborah Klesl', 'Amanda Reis'] as const;
 
 export function filterByOwners(
-  tasks: TaskrowTask[],
+  arrivals: Arrival[],
   logins: readonly string[] = OWNER_LOGINS
-): TaskrowTask[] {
+): Arrival[] {
   const set = new Set(logins);
-  return tasks.filter((t) => set.has(t.OwnerUserLogin));
+  return arrivals.filter((a) => set.has(a.OwnerUserLogin));
 }
 
 function isSameLocalDay(a: Date, b: Date): boolean {
@@ -16,21 +16,21 @@ function isSameLocalDay(a: Date, b: Date): boolean {
     && a.getDate() === b.getDate();
 }
 
-export function filterByDay(tasks: TaskrowTask[], day: Date): TaskrowTask[] {
-  return tasks.filter((t) => t.CreationDate !== null && isSameLocalDay(t.CreationDate, day));
+export function filterByDay(arrivals: Arrival[], day: Date): Arrival[] {
+  return arrivals.filter((a) => a.ArrivedAt !== null && isSameLocalDay(a.ArrivedAt, day));
 }
 
 export type ArrivalBlock = 'manha' | 'tarde';
 
-export function getArrivalBlock(task: TaskrowTask): ArrivalBlock | null {
-  if (!task.CreationDate) return null;
-  return task.CreationDate.getHours() < 12 ? 'manha' : 'tarde';
+export function getArrivalBlock(arrival: Arrival): ArrivalBlock | null {
+  if (!arrival.ArrivedAt) return null;
+  return arrival.ArrivedAt.getHours() < 12 ? 'manha' : 'tarde';
 }
 
-export function sortByArrival(tasks: TaskrowTask[]): TaskrowTask[] {
-  return [...tasks].sort((a, b) => {
-    const at = a.CreationDate?.getTime() ?? 0;
-    const bt = b.CreationDate?.getTime() ?? 0;
+export function sortByArrival(arrivals: Arrival[]): Arrival[] {
+  return [...arrivals].sort((a, b) => {
+    const at = a.ArrivedAt?.getTime() ?? 0;
+    const bt = b.ArrivedAt?.getTime() ?? 0;
     return at - bt;
   });
 }

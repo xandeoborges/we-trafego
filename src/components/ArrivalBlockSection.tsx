@@ -1,11 +1,11 @@
-import type { TaskrowTask } from '@/lib/taskrow';
+import type { Arrival } from '@/lib/arrivals';
 import { ARRIVAL_BLOCK_LABEL, ARRIVAL_BLOCK_COLOR, formatTime } from '@/lib/constants';
 import type { ArrivalBlock } from '@/lib/trafego';
 import { cn } from '@/lib/utils';
 
 interface ArrivalBlockSectionProps {
   block: ArrivalBlock;
-  tasks: TaskrowTask[];
+  tasks: Arrival[];
 }
 
 export default function ArrivalBlockSection({ block, tasks }: ArrivalBlockSectionProps) {
@@ -27,9 +27,9 @@ export default function ArrivalBlockSection({ block, tasks }: ArrivalBlockSectio
       ) : (
         <ul className="divide-y divide-[hsl(var(--border))]">
           {tasks.map((t) => (
-            <li key={t.TaskID} className="flex items-center gap-4 px-5 py-3 text-sm">
+            <li key={t.ArrivalID} className="flex items-center gap-4 px-5 py-3 text-sm">
               <span className="w-14 shrink-0 font-mono text-muted-foreground">
-                {t.CreationDate ? formatTime(t.CreationDate) : '--:--'}
+                {t.ArrivedAt ? formatTime(t.ArrivedAt) : '--:--'}
               </span>
               <span className="flex-1 min-w-0 truncate font-medium">{t.TaskTitle}</span>
               <span className="w-40 shrink-0 truncate text-muted-foreground">{t.ClientDisplayName}</span>

@@ -1,11 +1,11 @@
 import { RefreshCw } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
-import { useTaskrowData } from '@/hooks/useTaskrowData';
+import { useArrivals } from '@/hooks/useArrivals';
 import wetrackLogo from '@/assets/wetrack.jpg';
 
 export default function Header() {
   const qc = useQueryClient();
-  const { dataUpdatedAt } = useTaskrowData();
+  const { dataUpdatedAt } = useArrivals();
 
   return (
     <header className="flex items-center justify-between px-6 py-4 bg-[hsl(240_20%_7%)] border-b border-[hsl(var(--border))]">
@@ -15,7 +15,7 @@ export default function Header() {
       </div>
       <div className="flex flex-col items-end gap-1">
         <button
-          onClick={() => qc.invalidateQueries({ queryKey: ['taskrow'] })}
+          onClick={() => qc.invalidateQueries({ queryKey: ['arrivals'] })}
           className="flex items-center gap-2 text-xs text-muted-foreground hover:text-primary transition-colors"
         >
           <RefreshCw size={13} />

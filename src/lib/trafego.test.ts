@@ -1,34 +1,35 @@
 import { describe, test, expect } from 'bun:test';
 import { filterByOwners, filterByDay, getArrivalBlock, sortByArrival, OWNER_LOGINS } from './trafego';
-import type { TaskrowTask } from './taskrow';
+import type { Arrival } from './arrivals';
 
-function task(overrides: Partial<TaskrowTask>): TaskrowTask {
+function arrival(overrides: Partial<Arrival>): Arrival {
   return {
+    ArrivalID: 1,
     TaskID: 1,
     TaskTitle: 'Tarefa de teste',
     ClientDisplayName: 'Cliente Teste',
     RequestTypeName: 'Campanha',
     OwnerUserLogin: 'Deborah Klesl',
-    CreationDate: new Date(2026, 7, 19, 9, 0, 0),
+    ArrivedAt: new Date(2026, 7, 19, 9, 0, 0),
     Closed: false,
     ...overrides,
   };
 }
 
 describe('filterByOwners', () => {
-  test('keeps only tasks owned by Deborah Klesl or Amanda Reis by default', () => {
-    const tasks = [
-      task({ TaskID: 1, OwnerUserLogin: 'Deborah Klesl' }),
-      task({ TaskID: 2, OwnerUserLogin: 'Amanda Reis' }),
-      task({ TaskID: 3, OwnerUserLogin: 'Outra Pessoa' }),
+  test('keeps only arrivals owned by Deborah Klesl or Amanda Reis by default', () => {
+    const arrivals = [
+      arrival({ TaskID: 1, OwnerUserLogin: 'Deborah Klesl' }),
+      arrival({ TaskID: 2, OwnerUserLogin: 'Amanda Reis' }),
+      arrival({ TaskID: 3, OwnerUserLogin: 'Outra Pessoa' }),
     ];
-    expect(filterByOwners(tasks).map((t) => t.TaskID)).toEqual([1, 2]);
+    expect(filterByOwners(arrivals).map((a) => a.TaskID)).toEqual([1, 2]);
   });
 
   test('accepts a custom login list', () => {
-    const tasks = [task({ TaskID: 1, OwnerUserLogin: 'Amanda Reis' })];
-    expect(filterByOwners(tasks, ['Amanda Reis']).map((t) => t.TaskID)).toEqual([1]);
-    expect(filterByOwners(tasks, ['Deborah Klesl'])).toEqual([]);
+    const arrivals = [arrival({ TaskID: 1, OwnerUserLogin: 'Amanda Reis' })];
+    expect(filterByOwners(arrivals, ['Amanda Reis']).map((a) => a.TaskID)).toEqual([1]);
+    expect(filterByOwners(arrivals, ['Deborah Klesl'])).toEqual([]);
   });
 
   test('OWNER_LOGINS is fixed to Deborah Klesl and Amanda Reis', () => {
@@ -37,57 +38,57 @@ describe('filterByOwners', () => {
 });
 
 describe('filterByDay', () => {
-  test('keeps only tasks created on the given local day', () => {
+  test('keeps only arrivals on the given local day', () => {
     const day = new Date(2026, 7, 19);
-    const tasks = [
-      task({ TaskID: 1, CreationDate: new Date(2026, 7, 19, 0, 0, 0) }),
-      task({ TaskID: 2, CreationDate: new Date(2026, 7, 19, 23, 59, 59) }),
-      task({ TaskID: 3, CreationDate: new Date(2026, 7, 18, 23, 59, 59) }),
-      task({ TaskID: 4, CreationDate: new Date(2026, 7, 20, 0, 0, 0) }),
+    const arrivals = [
+      arrival({ TaskID: 1, ArrivedAt: new Date(2026, 7, 19, 0, 0, 0) }),
+      arrival({ TaskID: 2, ArrivedAt: new Date(2026, 7, 19, 23, 59, 59) }),
+      arrival({ TaskID: 3, ArrivedAt: new Date(2026, 7, 18, 23, 59, 59) }),
+      arrival({ TaskID: 4, ArrivedAt: new Date(2026, 7, 20, 0, 0, 0) }),
     ];
-    expect(filterByDay(tasks, day).map((t) => t.TaskID)).toEqual([1, 2]);
+    expect(filterByDay(arrivals, day).map((a) => a.TaskID)).toEqual([1, 2]);
   });
 
-  test('drops tasks with no creation date', () => {
-    const tasks = [task({ TaskID: 1, CreationDate: null })];
-    expect(filterByDay(tasks, new Date(2026, 7, 19))).toEqual([]);
+  test('drops arrivals with no ArrivedAt', () => {
+    const arrivals = [arrival({ TaskID: 1, ArrivedAt: null })];
+    expect(filterByDay(arrivals, new Date(2026, 7, 19))).toEqual([]);
   });
 });
 
 describe('getArrivalBlock', () => {
   test('11:59:59 falls in "manha"', () => {
-    expect(getArrivalBlock(task({ CreationDate: new Date(2026, 7, 19, 11, 59, 59) }))).toBe('manha');
+    expect(getArrivalBlock(arrival({ ArrivedAt: new Date(2026, 7, 19, 11, 59, 59) }))).toBe('manha');
   });
 
   test('12:00:00 falls in "tarde"', () => {
-    expect(getArrivalBlock(task({ CreationDate: new Date(2026, 7, 19, 12, 0, 0) }))).toBe('tarde');
+    expect(getArrivalBlock(arrival({ ArrivedAt: new Date(2026, 7, 19, 12, 0, 0) }))).toBe('tarde');
   });
 
   test('00:00:00 falls in "manha"', () => {
-    expect(getArrivalBlock(task({ CreationDate: new Date(2026, 7, 19, 0, 0, 0) }))).toBe('manha');
+    expect(getArrivalBlock(arrival({ ArrivedAt: new Date(2026, 7, 19, 0, 0, 0) }))).toBe('manha');
   });
 
-  test('returns null when there is no creation date', () => {
-    expect(getArrivalBlock(task({ CreationDate: null }))).toBeNull();
+  test('returns null when there is no ArrivedAt', () => {
+    expect(getArrivalBlock(arrival({ ArrivedAt: null }))).toBeNull();
   });
 });
 
 describe('sortByArrival', () => {
-  test('sorts tasks ascending by CreationDate', () => {
-    const tasks = [
-      task({ TaskID: 1, CreationDate: new Date(2026, 7, 19, 14, 0, 0) }),
-      task({ TaskID: 2, CreationDate: new Date(2026, 7, 19, 9, 0, 0) }),
-      task({ TaskID: 3, CreationDate: new Date(2026, 7, 19, 11, 30, 0) }),
+  test('sorts arrivals ascending by ArrivedAt', () => {
+    const arrivals = [
+      arrival({ TaskID: 1, ArrivedAt: new Date(2026, 7, 19, 14, 0, 0) }),
+      arrival({ TaskID: 2, ArrivedAt: new Date(2026, 7, 19, 9, 0, 0) }),
+      arrival({ TaskID: 3, ArrivedAt: new Date(2026, 7, 19, 11, 30, 0) }),
     ];
-    expect(sortByArrival(tasks).map((t) => t.TaskID)).toEqual([2, 3, 1]);
+    expect(sortByArrival(arrivals).map((a) => a.TaskID)).toEqual([2, 3, 1]);
   });
 
   test('does not mutate the input array', () => {
-    const tasks = [
-      task({ TaskID: 1, CreationDate: new Date(2026, 7, 19, 14, 0, 0) }),
-      task({ TaskID: 2, CreationDate: new Date(2026, 7, 19, 9, 0, 0) }),
+    const arrivals = [
+      arrival({ TaskID: 1, ArrivedAt: new Date(2026, 7, 19, 14, 0, 0) }),
+      arrival({ TaskID: 2, ArrivedAt: new Date(2026, 7, 19, 9, 0, 0) }),
     ];
-    sortByArrival(tasks);
-    expect(tasks.map((t) => t.TaskID)).toEqual([1, 2]);
+    sortByArrival(arrivals);
+    expect(arrivals.map((a) => a.TaskID)).toEqual([1, 2]);
   });
 });
