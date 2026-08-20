@@ -6,6 +6,7 @@ export default defineConfig({
   server: {
     host: '::',
     port: 8083,
+    hmr: { overlay: false },
   },
   plugins: [react()],
   resolve: {

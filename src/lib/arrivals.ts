@@ -20,7 +20,8 @@ export async function fetchArrivals(): Promise<Arrival[]> {
   const { data, error } = await supabase
     .from('task_arrivals')
     .select('id, task_id, task_title, client_display_name, request_type_name, owner_login, closed, arrived_at')
-    .order('arrived_at', { ascending: true });
+    .order('arrived_at', { ascending: false })
+    .limit(5000);
 
   if (error) throw new Error(`Supabase error: ${error.message}`);
 
