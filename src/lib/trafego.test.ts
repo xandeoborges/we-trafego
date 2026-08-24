@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'bun:test';
-import { filterByOwners, filterByDay, getArrivalBlock, sortByArrival, OWNER_LOGINS } from './trafego';
+import { filterByOwners, filterByDay, getArrivalBlock, sortByArrival, getDistinctClients, filterByClient, OWNER_LOGINS } from './trafego';
 import type { Arrival } from './arrivals';
 
 function arrival(overrides: Partial<Arrival>): Arrival {
@@ -90,5 +90,35 @@ describe('sortByArrival', () => {
     ];
     sortByArrival(arrivals);
     expect(arrivals.map((a) => a.TaskID)).toEqual([1, 2]);
+  });
+});
+
+describe('getDistinctClients', () => {
+  test('returns distinct client names sorted alphabetically', () => {
+    const arrivals = [
+      arrival({ ClientDisplayName: 'Zeta' }),
+      arrival({ ClientDisplayName: 'Agência We' }),
+      arrival({ ClientDisplayName: 'Zeta' }),
+    ];
+    expect(getDistinctClients(arrivals)).toEqual(['Agência We', 'Zeta']);
+  });
+
+  test('returns an empty array for an empty list', () => {
+    expect(getDistinctClients([])).toEqual([]);
+  });
+});
+
+describe('filterByClient', () => {
+  test('keeps only arrivals for the given client', () => {
+    const arrivals = [
+      arrival({ TaskID: 1, ClientDisplayName: 'Agência We' }),
+      arrival({ TaskID: 2, ClientDisplayName: 'Outro Cliente' }),
+    ];
+    expect(filterByClient(arrivals, 'Agência We').map((a) => a.TaskID)).toEqual([1]);
+  });
+
+  test('returns everything unchanged when client is null', () => {
+    const arrivals = [arrival({ TaskID: 1 }), arrival({ TaskID: 2 })];
+    expect(filterByClient(arrivals, null)).toEqual(arrivals);
   });
 });

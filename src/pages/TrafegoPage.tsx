@@ -1,6 +1,13 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useArrivals } from '@/hooks/useArrivals';
-import { filterByOwners, filterByDay, getArrivalBlock, sortByArrival } from '@/lib/trafego';
+import {
+  filterByOwners,
+  filterByDay,
+  filterByClient,
+  getDistinctClients,
+  getArrivalBlock,
+  sortByArrival,
+} from '@/lib/trafego';
 import type { Arrival } from '@/lib/arrivals';
 import { toYMD } from '@/lib/constants';
 import Header from '@/components/Header';
@@ -13,28 +20,49 @@ export default function TrafegoPage() {
   const { data, isLoading, isError } = useArrivals();
   const [date, setDate] = useState(new Date());
   const [owner, setOwner] = useState<string | null>(null);
+  const [client, setClient] = useState<string | null>(null);
 
-  const { manha, tarde } = useMemo(() => {
+  const ofDay = useMemo(() => {
     const arrivals = data ?? [];
     const owned = filterByOwners(arrivals, owner ? [owner] : undefined);
-    const ofDay = sortByArrival(filterByDay(owned, date));
+    return filterByDay(owned, date);
+  }, [data, date, owner]);
+
+  const availableClients = useMemo(() => getDistinctClients(ofDay), [ofDay]);
+
+  useEffect(() => {
+    if (client !== null && !availableClients.includes(client)) {
+      setClient(null);
+    }
+  }, [availableClients, client]);
+
+  const { manha, tarde } = useMemo(() => {
+    const ofClient = sortByArrival(filterByClient(ofDay, client));
 
     const manha: Arrival[] = [];
     const tarde: Arrival[] = [];
-    for (const a of ofDay) {
+    for (const a of ofClient) {
       const block = getArrivalBlock(a);
       if (block === 'manha') manha.push(a);
       else if (block === 'tarde') tarde.push(a);
     }
     return { manha, tarde };
-  }, [data, date, owner]);
+  }, [ofDay, client]);
 
   const isBeforeTrackingStart = toYMD(date) < toYMD(TRACKING_START_DATE);
 
   return (
     <div className="min-h-screen">
       <Header />
-      <DateControls date={date} onDateChange={setDate} owner={owner} onOwnerChange={setOwner} />
+      <DateControls
+        date={date}
+        onDateChange={setDate}
+        owner={owner}
+        onOwnerChange={setOwner}
+        client={client}
+        onClientChange={setClient}
+        availableClients={availableClients}
+      />
 
       {isLoading && <p className="px-6 py-6 text-sm text-muted-foreground">Carregando jobs…</p>}
       {isError && (

@@ -6,9 +6,20 @@ interface DateControlsProps {
   onDateChange: (d: Date) => void;
   owner: string | null;
   onOwnerChange: (login: string | null) => void;
+  client: string | null;
+  onClientChange: (client: string | null) => void;
+  availableClients: string[];
 }
 
-export default function DateControls({ date, onDateChange, owner, onOwnerChange }: DateControlsProps) {
+export default function DateControls({
+  date,
+  onDateChange,
+  owner,
+  onOwnerChange,
+  client,
+  onClientChange,
+  availableClients,
+}: DateControlsProps) {
   const isToday = toYMD(date) === toYMD(new Date());
 
   return (
@@ -36,6 +47,17 @@ export default function DateControls({ date, onDateChange, owner, onOwnerChange 
         <option value="todas">Ambas</option>
         {OWNER_LOGINS.map((login) => (
           <option key={login} value={login}>{login}</option>
+        ))}
+      </select>
+      <select
+        value={client ?? 'todos'}
+        onChange={(e) => onClientChange(e.target.value === 'todos' ? null : e.target.value)}
+        aria-label="Filtrar por cliente"
+        className="bg-[hsl(var(--card))] border border-[hsl(var(--border))] rounded-lg px-3 py-2 text-sm"
+      >
+        <option value="todos">Todos os clientes</option>
+        {availableClients.map((name) => (
+          <option key={name} value={name}>{name}</option>
         ))}
       </select>
     </div>

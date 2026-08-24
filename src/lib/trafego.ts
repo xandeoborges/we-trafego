@@ -34,3 +34,13 @@ export function sortByArrival(arrivals: Arrival[]): Arrival[] {
     return at - bt;
   });
 }
+
+export function getDistinctClients(arrivals: Arrival[]): string[] {
+  const names = new Set(arrivals.map((a) => a.ClientDisplayName));
+  return [...names].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+}
+
+export function filterByClient(arrivals: Arrival[], client: string | null): Arrival[] {
+  if (client === null) return arrivals;
+  return arrivals.filter((a) => a.ClientDisplayName === client);
+}
