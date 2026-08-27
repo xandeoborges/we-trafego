@@ -24,7 +24,7 @@ Deno.serve(async (_req) => {
 
   const { data: existingRowsRaw, error: selectError } = await supabase
     .from('task_arrivals')
-    .select('id, task_id, owner_login, is_current')
+    .select('id, task_id, owner_login, is_current, allocated')
     .or(`is_current.eq.true,task_id.in.(${idsFilter})`)
     .limit(5000);
 
@@ -42,6 +42,7 @@ Deno.serve(async (_req) => {
     taskId: r.task_id,
     ownerLogin: r.owner_login,
     isCurrent: r.is_current,
+    allocated: r.allocated,
   }));
 
   if (ownedTasks.length === 0 && existingRows.some((r) => r.isCurrent)) {
@@ -67,11 +68,13 @@ Deno.serve(async (_req) => {
         arrived_at: op.row.arrivedAt,
         last_seen_at: op.row.lastSeenAt,
         is_current: true,
+        allocated: op.row.allocated,
+        due_date: op.row.dueDate,
       });
       if (error) { console.error('insert failed for task', op.row.taskId, error); failedOps++; }
     } else if (op.type === 'touch') {
       const { error } = await supabase.from('task_arrivals')
-        .update({ closed: op.closed, last_seen_at: op.lastSeenAt })
+        .update({ closed: op.closed, last_seen_at: op.lastSeenAt, allocated: op.allocated, due_date: op.dueDate })
         .eq('id', op.rowId);
       if (error) { console.error('touch failed for row', op.rowId, error); failedOps++; }
     } else if (op.type === 'close') {
@@ -94,6 +97,8 @@ Deno.serve(async (_req) => {
         arrived_at: op.row.arrivedAt,
         last_seen_at: op.row.lastSeenAt,
         is_current: true,
+        allocated: op.row.allocated,
+        due_date: op.row.dueDate,
       });
       if (insertError) { console.error('insert (in close_and_insert) failed for task', op.row.taskId, insertError); failedOps++; }
     }
