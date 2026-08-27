@@ -25,3 +25,9 @@ export function fromYMD(s: string): Date {
   if (!y || !m || !d) return new Date();
   return new Date(y, m - 1, d);
 }
+
+export function formatDueDate(d: Date): string {
+  const dd = String(d.getDate()).padStart(2, '0');
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  return `${dd}/${mm}`;
+}

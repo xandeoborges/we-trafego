@@ -8,10 +8,10 @@ function arrival(overrides: Partial<Arrival>): Arrival {
     TaskID: 1,
     TaskTitle: 'Tarefa de teste',
     ClientDisplayName: 'Cliente Teste',
-    RequestTypeName: 'Campanha',
     OwnerUserLogin: 'Deborah Klesl',
     ArrivedAt: new Date(2026, 7, 19, 9, 0, 0),
-    Closed: false,
+    Allocated: false,
+    DueDate: null,
     ...overrides,
   };
 }

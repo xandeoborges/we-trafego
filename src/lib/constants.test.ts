@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'bun:test';
-import { formatTime, toYMD, fromYMD } from './constants';
+import { formatTime, toYMD, fromYMD, formatDueDate } from './constants';
 
 describe('formatTime', () => {
   test('zero-pads hours and minutes', () => {
@@ -21,5 +21,15 @@ describe('toYMD / fromYMD', () => {
   test('falls back to a valid date instead of Invalid Date on empty or malformed input', () => {
     expect(Number.isNaN(fromYMD('').getTime())).toBe(false);
     expect(Number.isNaN(fromYMD('garbage').getTime())).toBe(false);
+  });
+});
+
+describe('formatDueDate', () => {
+  test('formats as DD/MM', () => {
+    expect(formatDueDate(new Date(2026, 7, 31))).toBe('31/08');
+  });
+
+  test('zero-pads single-digit day and month', () => {
+    expect(formatDueDate(new Date(2026, 0, 5))).toBe('05/01');
   });
 });

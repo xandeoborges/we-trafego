@@ -1,5 +1,5 @@
 import type { Arrival } from '@/lib/arrivals';
-import { ARRIVAL_BLOCK_LABEL, ARRIVAL_BLOCK_COLOR, formatTime } from '@/lib/constants';
+import { ARRIVAL_BLOCK_LABEL, ARRIVAL_BLOCK_COLOR, formatTime, formatDueDate } from '@/lib/constants';
 import type { ArrivalBlock } from '@/lib/trafego';
 import { cn } from '@/lib/utils';
 
@@ -33,17 +33,17 @@ export default function ArrivalBlockSection({ block, tasks }: ArrivalBlockSectio
               </span>
               <span className="flex-1 min-w-0 truncate font-medium">{t.TaskTitle}</span>
               <span className="w-40 shrink-0 truncate text-muted-foreground">{t.ClientDisplayName}</span>
-              <span className="w-32 shrink-0 truncate text-muted-foreground">{t.RequestTypeName}</span>
-              <span className="w-32 shrink-0 truncate text-muted-foreground">{t.OwnerUserLogin}</span>
               <span
                 className={cn(
-                  'w-20 shrink-0 text-center rounded-full px-2 py-0.5 text-[11px] font-medium',
-                  t.Closed
-                    ? 'bg-[hsl(var(--success)/0.15)] text-[hsl(var(--success))]'
-                    : 'bg-[hsl(var(--warning)/0.15)] text-[hsl(var(--warning))]'
+                  'w-32 shrink-0 truncate font-medium',
+                  t.Allocated ? 'text-[hsl(var(--success))]' : 'text-muted-foreground'
                 )}
               >
-                {t.Closed ? 'Fechada' : 'Aberta'}
+                {t.Allocated ? 'ALOCADO' : 'NÃO ALOCADO'}
+              </span>
+              <span className="w-32 shrink-0 truncate text-muted-foreground">{t.OwnerUserLogin}</span>
+              <span className="w-20 shrink-0 text-center font-mono text-muted-foreground">
+                {t.DueDate ? formatDueDate(t.DueDate) : '—'}
               </span>
             </li>
           ))}
