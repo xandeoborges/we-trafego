@@ -6,6 +6,8 @@ export interface RawOwnedTask {
   ownerLogin: string;
   closed: boolean;
   creationDate: string;
+  pipelineStepTitle: string;
+  dueDate: string | null;
 }
 
 const OWNER_LOGINS = new Set(['Deborah Klesl', 'Amanda Reis']);
@@ -30,6 +32,8 @@ export function transformRawTask(raw: Record<string, unknown>): RawOwnedTask | n
 
   const client = (raw.client as Record<string, unknown>) || {};
   const requestType = (raw.requestType as Record<string, unknown>) || {};
+  const pipelineStep = (raw.pipelineStep as Record<string, unknown>) || {};
+  const rawDueDate = raw.dueDate;
 
   return {
     taskId: Number(raw.taskID),
@@ -39,6 +43,8 @@ export function transformRawTask(raw: Record<string, unknown>): RawOwnedTask | n
     ownerLogin,
     closed: !!raw.closed,
     creationDate: normalizeTaskrowDate(rawCreationDate),
+    pipelineStepTitle: String(pipelineStep.title || ''),
+    dueDate: typeof rawDueDate === 'string' && rawDueDate ? rawDueDate : null,
   };
 }
 

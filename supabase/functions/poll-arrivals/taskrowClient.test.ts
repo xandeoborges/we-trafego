@@ -28,6 +28,8 @@ describe('transformRawTask', () => {
     owner: { userLogin: 'Deborah Klesl' },
     client: { clientDisplayName: 'Agência We' },
     requestType: { name: 'GERAL' },
+    pipelineStep: { title: 'Em Criação' },
+    dueDate: '2026-08-31T00:00:00',
   };
 
   test('maps a real Taskrow v2 task owned by a tracked person, normalizing its date', () => {
@@ -39,6 +41,8 @@ describe('transformRawTask', () => {
       ownerLogin: 'Deborah Klesl',
       closed: false,
       creationDate: '2026-08-20T11:33:59.673153-03:00',
+      pipelineStepTitle: 'Em Criação',
+      dueDate: '2026-08-31T00:00:00',
     });
   });
 
@@ -55,9 +59,11 @@ describe('transformRawTask', () => {
     expect(transformRawTask({ ...validRaw, creationDate: 12345 })).toBeNull();
   });
 
-  test('defaults missing nested objects to empty strings', () => {
+  test('defaults missing nested objects to empty strings, and dueDate to null when missing', () => {
     const result = transformRawTask({ taskID: 1, closed: true, creationDate: '2026-01-01T00:00:00', owner: { userLogin: 'Amanda Reis' } });
     expect(result?.clientDisplayName).toBe('');
     expect(result?.requestTypeName).toBe('');
+    expect(result?.pipelineStepTitle).toBe('');
+    expect(result?.dueDate).toBeNull();
   });
 });

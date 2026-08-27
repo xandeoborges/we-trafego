@@ -6,6 +6,8 @@ export interface OwnedTask {
   ownerLogin: string;
   closed: boolean;
   creationDate: string;
+  pipelineStepTitle: string;
+  dueDate: string | null;
 }
 
 export interface ArrivalRow {
@@ -13,6 +15,7 @@ export interface ArrivalRow {
   taskId: number;
   ownerLogin: string;
   isCurrent: boolean;
+  allocated: boolean;
 }
 
 export interface NewArrivalRow {
@@ -24,13 +27,17 @@ export interface NewArrivalRow {
   closed: boolean;
   arrivedAt: string;
   lastSeenAt: string;
+  allocated: boolean;
+  dueDate: string | null;
 }
 
 export type PollOperation =
   | { type: 'insert'; row: NewArrivalRow }
-  | { type: 'touch'; rowId: number; closed: boolean; lastSeenAt: string }
+  | { type: 'touch'; rowId: number; closed: boolean; lastSeenAt: string; allocated: boolean; dueDate: string | null }
   | { type: 'close'; rowId: number; lastSeenAt: string }
   | { type: 'close_and_insert'; closeRowId: number; lastSeenAt: string; row: NewArrivalRow };
+
+const EM_CRIACAO = 'Em Criação';
 
 export function decidePollOperations(
   ownedTasks: OwnedTask[],
@@ -51,6 +58,7 @@ export function decidePollOperations(
     const rows = rowsByTaskId.get(task.taskId) ?? [];
     const currentRow = rows.find((r) => r.isCurrent) ?? null;
     const everSeen = rows.length > 0;
+    const reachedEmCriacao = task.pipelineStepTitle === EM_CRIACAO;
 
     const newRow: NewArrivalRow = {
       taskId: task.taskId,
@@ -61,12 +69,21 @@ export function decidePollOperations(
       closed: task.closed,
       arrivedAt: everSeen ? now : task.creationDate,
       lastSeenAt: now,
+      allocated: reachedEmCriacao,
+      dueDate: task.dueDate,
     };
 
     if (!currentRow) {
       ops.push({ type: 'insert', row: newRow });
     } else if (currentRow.ownerLogin === task.ownerLogin) {
-      ops.push({ type: 'touch', rowId: currentRow.id, closed: task.closed, lastSeenAt: now });
+      ops.push({
+        type: 'touch',
+        rowId: currentRow.id,
+        closed: task.closed,
+        lastSeenAt: now,
+        allocated: currentRow.allocated || reachedEmCriacao,
+        dueDate: task.dueDate,
+      });
     } else {
       ops.push({ type: 'close_and_insert', closeRowId: currentRow.id, lastSeenAt: now, row: newRow });
     }
