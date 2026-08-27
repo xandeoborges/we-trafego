@@ -34,6 +34,9 @@ export function transformRawTask(raw: Record<string, unknown>): RawOwnedTask | n
   const requestType = (raw.requestType as Record<string, unknown>) || {};
   const pipelineStep = (raw.pipelineStep as Record<string, unknown>) || {};
   const rawDueDate = raw.dueDate;
+  const dueDate = typeof rawDueDate === 'string' && /^\d{4}-\d{2}-\d{2}/.test(rawDueDate)
+    ? rawDueDate.slice(0, 10)
+    : null;
 
   return {
     taskId: Number(raw.taskID),
@@ -44,7 +47,7 @@ export function transformRawTask(raw: Record<string, unknown>): RawOwnedTask | n
     closed: !!raw.closed,
     creationDate: normalizeTaskrowDate(rawCreationDate),
     pipelineStepTitle: String(pipelineStep.title || ''),
-    dueDate: typeof rawDueDate === 'string' && rawDueDate ? rawDueDate : null,
+    dueDate,
   };
 }
 

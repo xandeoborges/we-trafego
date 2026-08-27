@@ -1,6 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { fetchOwnedTasks } from './taskrowClient.ts';
-import { decidePollOperations, type ArrivalRow } from './decide.ts';
+import { decidePollOperations, buildInsertPayload, buildTouchPayload, type ArrivalRow } from './decide.ts';
 
 Deno.serve(async (_req) => {
   const taskrowUrl = Deno.env.get('TASKROW_URL') ?? 'https://we.taskrow.com';
@@ -58,23 +58,11 @@ Deno.serve(async (_req) => {
   let failedOps = 0;
   for (const op of operations) {
     if (op.type === 'insert') {
-      const { error } = await supabase.from('task_arrivals').insert({
-        task_id: op.row.taskId,
-        task_title: op.row.taskTitle,
-        client_display_name: op.row.clientDisplayName,
-        request_type_name: op.row.requestTypeName,
-        owner_login: op.row.ownerLogin,
-        closed: op.row.closed,
-        arrived_at: op.row.arrivedAt,
-        last_seen_at: op.row.lastSeenAt,
-        is_current: true,
-        allocated: op.row.allocated,
-        due_date: op.row.dueDate,
-      });
+      const { error } = await supabase.from('task_arrivals').insert(buildInsertPayload(op.row));
       if (error) { console.error('insert failed for task', op.row.taskId, error); failedOps++; }
     } else if (op.type === 'touch') {
       const { error } = await supabase.from('task_arrivals')
-        .update({ closed: op.closed, last_seen_at: op.lastSeenAt, allocated: op.allocated, due_date: op.dueDate })
+        .update(buildTouchPayload(op))
         .eq('id', op.rowId);
       if (error) { console.error('touch failed for row', op.rowId, error); failedOps++; }
     } else if (op.type === 'close') {
@@ -87,19 +75,7 @@ Deno.serve(async (_req) => {
         .update({ is_current: false, last_seen_at: op.lastSeenAt })
         .eq('id', op.closeRowId);
       if (closeError) { console.error('close (in close_and_insert) failed for row', op.closeRowId, closeError); failedOps++; }
-      const { error: insertError } = await supabase.from('task_arrivals').insert({
-        task_id: op.row.taskId,
-        task_title: op.row.taskTitle,
-        client_display_name: op.row.clientDisplayName,
-        request_type_name: op.row.requestTypeName,
-        owner_login: op.row.ownerLogin,
-        closed: op.row.closed,
-        arrived_at: op.row.arrivedAt,
-        last_seen_at: op.row.lastSeenAt,
-        is_current: true,
-        allocated: op.row.allocated,
-        due_date: op.row.dueDate,
-      });
+      const { error: insertError } = await supabase.from('task_arrivals').insert(buildInsertPayload(op.row));
       if (insertError) { console.error('insert (in close_and_insert) failed for task', op.row.taskId, insertError); failedOps++; }
     }
   }

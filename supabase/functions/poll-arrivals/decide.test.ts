@@ -1,5 +1,13 @@
 import { describe, test, expect } from 'bun:test';
-import { decidePollOperations, type OwnedTask, type ArrivalRow } from './decide';
+import {
+  decidePollOperations,
+  buildInsertPayload,
+  buildTouchPayload,
+  type OwnedTask,
+  type ArrivalRow,
+  type NewArrivalRow,
+  type PollOperation,
+} from './decide';
 
 const NOW = '2026-08-20T12:05:00.000Z';
 
@@ -213,5 +221,54 @@ describe('decidePollOperations', () => {
       },
       { type: 'close', rowId: 2, lastSeenAt: NOW },
     ]);
+  });
+});
+
+describe('buildInsertPayload', () => {
+  test('maps a NewArrivalRow into the exact snake_case insert payload', () => {
+    const row: NewArrivalRow = {
+      taskId: 1,
+      taskTitle: 'Título',
+      clientDisplayName: 'Cliente',
+      requestTypeName: 'GERAL',
+      ownerLogin: 'Deborah Klesl',
+      closed: false,
+      arrivedAt: '2026-08-27T12:00:00-03:00',
+      lastSeenAt: '2026-08-27T12:05:00.000Z',
+      allocated: true,
+      dueDate: '2026-08-31',
+    };
+    expect(buildInsertPayload(row)).toEqual({
+      task_id: 1,
+      task_title: 'Título',
+      client_display_name: 'Cliente',
+      request_type_name: 'GERAL',
+      owner_login: 'Deborah Klesl',
+      closed: false,
+      arrived_at: '2026-08-27T12:00:00-03:00',
+      last_seen_at: '2026-08-27T12:05:00.000Z',
+      is_current: true,
+      allocated: true,
+      due_date: '2026-08-31',
+    });
+  });
+});
+
+describe('buildTouchPayload', () => {
+  test('maps a touch operation into the exact snake_case update payload', () => {
+    const op: Extract<PollOperation, { type: 'touch' }> = {
+      type: 'touch',
+      rowId: 7,
+      closed: true,
+      lastSeenAt: '2026-08-27T12:05:00.000Z',
+      allocated: true,
+      dueDate: '2026-08-31',
+    };
+    expect(buildTouchPayload(op)).toEqual({
+      closed: true,
+      last_seen_at: '2026-08-27T12:05:00.000Z',
+      allocated: true,
+      due_date: '2026-08-31',
+    });
   });
 });

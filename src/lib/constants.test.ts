@@ -32,4 +32,8 @@ describe('formatDueDate', () => {
   test('zero-pads single-digit day and month', () => {
     expect(formatDueDate(new Date(2026, 0, 5))).toBe('05/01');
   });
+
+  test('returns an em dash for an invalid date instead of NaN/NaN', () => {
+    expect(formatDueDate(new Date('not-a-date'))).toBe('—');
+  });
 });

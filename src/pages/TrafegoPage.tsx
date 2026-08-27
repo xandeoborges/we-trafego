@@ -15,6 +15,7 @@ import DateControls from '@/components/DateControls';
 import ArrivalBlockSection from '@/components/ArrivalBlockSection';
 
 const TRACKING_START_DATE = new Date(2026, 7, 20);
+const ALLOCATION_TRACKING_START_DATE = new Date(2026, 7, 27);
 
 export default function TrafegoPage() {
   const { data, isLoading, isError } = useArrivals();
@@ -50,6 +51,7 @@ export default function TrafegoPage() {
   }, [ofDay, client]);
 
   const isBeforeTrackingStart = toYMD(date) < toYMD(TRACKING_START_DATE);
+  const isBeforeAllocationTrackingStart = toYMD(date) < toYMD(ALLOCATION_TRACKING_START_DATE);
 
   return (
     <div className="min-h-screen">
@@ -73,6 +75,12 @@ export default function TrafegoPage() {
       {isBeforeTrackingStart && !isLoading && (
         <p className="px-6 pb-4 text-xs text-muted-foreground/70">
           O rastreamento de chegadas começou em 20/08/2026 — datas anteriores a essa podem aparecer incompletas.
+        </p>
+      )}
+      {!isBeforeTrackingStart && isBeforeAllocationTrackingStart && !isLoading && (
+        <p className="px-6 pb-4 text-xs text-muted-foreground/70">
+          O rastreamento de alocação e prazo começou em 27/08/2026 — antes dessa data, tarefas aparecem como
+          "NÃO ALOCADO" e sem prazo, mesmo que já tivessem avançado.
         </p>
       )}
 

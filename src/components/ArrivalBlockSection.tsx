@@ -35,14 +35,14 @@ export default function ArrivalBlockSection({ block, tasks }: ArrivalBlockSectio
               <span className="w-40 shrink-0 truncate text-muted-foreground">{t.ClientDisplayName}</span>
               <span
                 className={cn(
-                  'w-32 shrink-0 truncate font-medium',
-                  t.Allocated ? 'text-[hsl(var(--success))]' : 'text-muted-foreground'
+                  'w-32 shrink-0 truncate',
+                  t.Allocated ? 'font-medium text-[hsl(var(--success))]' : 'text-muted-foreground'
                 )}
               >
                 {t.Allocated ? 'ALOCADO' : 'NÃO ALOCADO'}
               </span>
               <span className="w-32 shrink-0 truncate text-muted-foreground">{t.OwnerUserLogin}</span>
-              <span className="w-20 shrink-0 text-center font-mono text-muted-foreground">
+              <span className="w-20 shrink-0 text-center font-mono text-muted-foreground" title="Prazo">
                 {t.DueDate ? formatDueDate(t.DueDate) : '—'}
               </span>
             </li>

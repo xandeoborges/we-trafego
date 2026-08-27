@@ -42,7 +42,7 @@ describe('transformRawTask', () => {
       closed: false,
       creationDate: '2026-08-20T11:33:59.673153-03:00',
       pipelineStepTitle: 'Em Criação',
-      dueDate: '2026-08-31T00:00:00',
+      dueDate: '2026-08-31',
     });
   });
 
@@ -65,5 +65,10 @@ describe('transformRawTask', () => {
     expect(result?.requestTypeName).toBe('');
     expect(result?.pipelineStepTitle).toBe('');
     expect(result?.dueDate).toBeNull();
+  });
+
+  test('rejects a malformed dueDate instead of passing it through', () => {
+    expect(transformRawTask({ ...validRaw, dueDate: 'not-a-date' })?.dueDate).toBeNull();
+    expect(transformRawTask({ ...validRaw, dueDate: 12345 })?.dueDate).toBeNull();
   });
 });

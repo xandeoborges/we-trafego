@@ -97,3 +97,49 @@ export function decidePollOperations(
 
   return ops;
 }
+
+export interface InsertPayload {
+  task_id: number;
+  task_title: string;
+  client_display_name: string;
+  request_type_name: string;
+  owner_login: string;
+  closed: boolean;
+  arrived_at: string;
+  last_seen_at: string;
+  is_current: true;
+  allocated: boolean;
+  due_date: string | null;
+}
+
+export function buildInsertPayload(row: NewArrivalRow): InsertPayload {
+  return {
+    task_id: row.taskId,
+    task_title: row.taskTitle,
+    client_display_name: row.clientDisplayName,
+    request_type_name: row.requestTypeName,
+    owner_login: row.ownerLogin,
+    closed: row.closed,
+    arrived_at: row.arrivedAt,
+    last_seen_at: row.lastSeenAt,
+    is_current: true,
+    allocated: row.allocated,
+    due_date: row.dueDate,
+  };
+}
+
+export interface TouchPayload {
+  closed: boolean;
+  last_seen_at: string;
+  allocated: boolean;
+  due_date: string | null;
+}
+
+export function buildTouchPayload(op: Extract<PollOperation, { type: 'touch' }>): TouchPayload {
+  return {
+    closed: op.closed,
+    last_seen_at: op.lastSeenAt,
+    allocated: op.allocated,
+    due_date: op.dueDate,
+  };
+}
