@@ -17,13 +17,14 @@ function arrival(overrides: Partial<Arrival>): Arrival {
 }
 
 describe('filterByOwners', () => {
-  test('keeps only arrivals owned by Deborah Klesl or Amanda Reis by default', () => {
+  test('keeps only arrivals owned by Deborah Klesl, Amanda Reis or Maria Oliveira by default', () => {
     const arrivals = [
       arrival({ TaskID: 1, OwnerUserLogin: 'Deborah Klesl' }),
       arrival({ TaskID: 2, OwnerUserLogin: 'Amanda Reis' }),
       arrival({ TaskID: 3, OwnerUserLogin: 'Outra Pessoa' }),
+      arrival({ TaskID: 4, OwnerUserLogin: 'Maria Oliveira' }),
     ];
-    expect(filterByOwners(arrivals).map((a) => a.TaskID)).toEqual([1, 2]);
+    expect(filterByOwners(arrivals).map((a) => a.TaskID)).toEqual([1, 2, 4]);
   });
 
   test('accepts a custom login list', () => {
@@ -32,8 +33,8 @@ describe('filterByOwners', () => {
     expect(filterByOwners(arrivals, ['Deborah Klesl'])).toEqual([]);
   });
 
-  test('OWNER_LOGINS is fixed to Deborah Klesl and Amanda Reis', () => {
-    expect(OWNER_LOGINS).toEqual(['Deborah Klesl', 'Amanda Reis']);
+  test('OWNER_LOGINS is fixed to Deborah Klesl, Amanda Reis and Maria Oliveira', () => {
+    expect(OWNER_LOGINS).toEqual(['Deborah Klesl', 'Amanda Reis', 'Maria Oliveira']);
   });
 });
 

@@ -1,6 +1,6 @@
 import type { Arrival } from './arrivals';
 
-export const OWNER_LOGINS = ['Deborah Klesl', 'Amanda Reis'] as const;
+export const OWNER_LOGINS = ['Deborah Klesl', 'Amanda Reis', 'Maria Oliveira'] as const;
 
 export function filterByOwners(
   arrivals: Arrival[],

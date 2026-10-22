@@ -10,7 +10,7 @@ export interface RawOwnedTask {
   dueDate: string | null;
 }
 
-const OWNER_LOGINS = new Set(['Deborah Klesl', 'Amanda Reis']);
+const OWNER_LOGINS = new Set(['Deborah Klesl', 'Amanda Reis', 'Maria Oliveira']);
 
 // Taskrow's v2 API returns `creationDate` with no timezone offset (e.g. "2026-08-20T11:33:59.673153"),
 // already expressed in Brazil local time. Without an explicit offset, Postgres interprets the bare

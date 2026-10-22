@@ -44,7 +44,7 @@ export default function DateControls({
         aria-label="Filtrar por responsável"
         className="bg-[hsl(var(--card))] border border-[hsl(var(--border))] rounded-lg px-3 py-2 text-sm"
       >
-        <option value="todas">Ambas</option>
+        <option value="todas">Todas</option>
         {OWNER_LOGINS.map((login) => (
           <option key={login} value={login}>{login}</option>
         ))}
